@@ -65,6 +65,9 @@
         <DataTemplate DataType="{x:Type vm:TestTypesViewModel}">
             <views:TestTypesView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TestResultsViewModel}">
+            <views:TestResultsView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
             <Border Background="#FFFFFF" CornerRadius="10" Padding="30">
                 <TextBlock Text="الإعدادات (Settings View)" FontSize="28" Foreground="#2A2A35" VerticalAlignment="Center" HorizontalAlignment="Center"/>
@@ -87,7 +90,8 @@
                 <!-- Navigation Menu -->
                 <Button Content="🏠 الرئيسية" Command="{Binding NavigateCommand}" CommandParameter="Home" Style="{StaticResource SidebarButtonStyle}"/>
                 <Button Content="👥 المرضى" Command="{Binding NavigateCommand}" CommandParameter="Patients" Style="{StaticResource SidebarButtonStyle}"/>
-                <Button Content="🧪 التحاليل المخبرية" Command="{Binding NavigateCommand}" CommandParameter="Tests" Style="{StaticResource SidebarButtonStyle}"/>
+                <Button Content="🧪 أنواع التحاليل" Command="{Binding NavigateCommand}" CommandParameter="Tests" Style="{StaticResource SidebarButtonStyle}"/>
+                <Button Content="📝 إدخال النتائج" Command="{Binding NavigateCommand}" CommandParameter="Results" Style="{StaticResource SidebarButtonStyle}"/>
                 
                 <Separator Background="#3F3F50" Margin="20,20" Height="1"/>
                 

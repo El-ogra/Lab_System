@@ -36,6 +36,7 @@ namespace Lab_System
             // تسجيل الخدمات (Services)
             services.AddScoped<ITestTypesService, TestTypesService>();
             services.AddScoped<IPatientsService, PatientsService>();
+            services.AddScoped<ITestResultsService, TestResultsService>();
 
             // تسجيل الـ ViewModels
             services.AddSingleton<MainViewModel>();
@@ -43,6 +44,7 @@ namespace Lab_System
             services.AddTransient<HomeViewModel>();
             services.AddTransient<PatientsViewModel>();
             services.AddTransient<PatientEntryViewModel>();
+            services.AddTransient<TestResultsViewModel>();
             services.AddTransient<TestsViewModel>();
             services.AddTransient<SettingsViewModel>();
 

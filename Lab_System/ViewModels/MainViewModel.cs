@@ -30,6 +30,9 @@ namespace Lab_System.ViewModels
                     // جلب الـ ViewModel الحقيقي من حاوية الخدمات
                     CurrentViewModel = App.ServiceProvider.GetRequiredService<TestTypesViewModel>();
                     break;
+                case "Results":
+                    CurrentViewModel = App.ServiceProvider.GetRequiredService<TestResultsViewModel>();
+                    break;
                 case "Settings":
                     CurrentViewModel = new SettingsViewModel();
                     break;

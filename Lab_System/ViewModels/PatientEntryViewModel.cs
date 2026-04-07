@@ -35,7 +35,7 @@ public partial class PatientEntryViewModel : ObservableObject
     private int _ageValue;
 
     [ObservableProperty]
-    private string _ageUnit = "سنة"; // القيمة الافتراضية
+    private string _ageUnit = "year"; // القيمة الافتراضية (Lowercase as required by DB)
 
     [ObservableProperty]
     private int? _selectedTitleId;
@@ -84,7 +84,7 @@ public partial class PatientEntryViewModel : ObservableObject
     private decimal _discountValue;
 
     [ObservableProperty]
-    private string _discountType = "Value"; // "Value" or "Percent"
+    private string _discountType = "fixed"; // "fixed" or "percentage" (Matched with DB)
 
     [ObservableProperty]
     private decimal _netAmount;
@@ -159,7 +159,7 @@ public partial class PatientEntryViewModel : ObservableObject
     {
         TotalAmount = SelectedTests.Sum(t => t.Price);
 
-        if (DiscountType == "Percent")
+        if (DiscountType == "percentage")
         {
             decimal discountAmount = TotalAmount * (DiscountValue / 100);
             NetAmount = TotalAmount - discountAmount;
@@ -205,6 +205,7 @@ public partial class PatientEntryViewModel : ObservableObject
                 PatientName = PatientName,
                 AgeValue = AgeValue,
                 AgeUnit = AgeUnit,
+                AgeInDays = CalculateAgeInDays(), // الحساب التلقائي للأيام
                 Gender = Gender,
                 TitleId = SelectedTitleId,
                 AccountTypeId = SelectedAccountType?.AccountTypeId ?? 1,
@@ -214,12 +215,14 @@ public partial class PatientEntryViewModel : ObservableObject
                 TotalAmount = TotalAmount,
                 DiscountType = DiscountType,
                 DiscountValue = DiscountValue,
+                DiscountAmount = CalculateDiscountAmount(), // القيمة الفعلية للخصم
                 NetAmount = NetAmount,
                 PaidAmount = PaidAmount,
                 RemainingAmount = RemainingAmount,
                 
                 PatientStatus = "waiting_results",
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.Now,
+                UpdatedAt = DateTime.Now
             };
 
             // توليد الكود التلقائي
@@ -232,20 +235,39 @@ public partial class PatientEntryViewModel : ObservableObject
                 {
                     TestTypeId = t.TestTypeId,
                     PriceAtTime = t.Price,
-                    CreatedAt = DateTime.Now
+                    CreatedAt = DateTime.Now,
+                    UpdatedAt = DateTime.Now
                 });
             }
 
             // الحفظ عبر الخدمة
             await _patientsService.SavePatientAsync(patient);
             
-            // رسالة نجاح (مبدئياً عبر خاصية Status)
-            StatusMessage = $"تم حفظ المريض بنجاح بكود: {patient.PatientCode}";
+            StatusMessage = $"✅ تم حفظ المريض بنجاح بكود: {patient.PatientCode}";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"خطأ أثناء الحفظ: {ex.Message}";
+            var innerMessage = ex.InnerException != null ? $"\nالسبب التقني: {ex.InnerException.Message}" : "";
+            StatusMessage = $"❌ خطأ أثناء الحفظ: {ex.Message}{innerMessage}";
         }
+    }
+
+    private int CalculateAgeInDays()
+    {
+        return AgeUnit?.ToLower() switch
+        {
+            "year" => AgeValue * 365,
+            "month" => AgeValue * 30,
+            "day" => AgeValue,
+            _ => AgeValue * 365
+        };
+    }
+
+    private decimal CalculateDiscountAmount()
+    {
+        if (DiscountType == "percentage")
+            return TotalAmount * (DiscountValue / 100);
+        return DiscountValue;
     }
 
     [RelayCommand]

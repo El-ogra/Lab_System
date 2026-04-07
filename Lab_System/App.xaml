@@ -3,6 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Lab_System">
     <Application.Resources>
-         
+        <ResourceDictionary>
+            <helpers:BooleanToVisibilityConverter x:Key="BoolToVis" xmlns:helpers="clr-namespace:Lab_System.Helpers"/>
+            <helpers:InverseBooleanConverter x:Key="InverseBool" xmlns:helpers="clr-namespace:Lab_System.Helpers"/>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>
