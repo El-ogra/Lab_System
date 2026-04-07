@@ -1,0 +1,104 @@
+<Window x:Class="Lab_System.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Lab_System"
+        xmlns:vm="clr-namespace:Lab_System.ViewModels"
+        xmlns:views="clr-namespace:Lab_System.Views"
+        mc:Ignorable="d"
+        Title="Lab System Dashboard" Height="650" Width="1050" WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <!-- 5-Color Modern Palette:
+             1. Sidebar Background: #2A2A35
+             2. Hover/Accent on Sidebar: #3F3F50
+             3. Active/Primary Accent: #22A699
+             4. App Background: #F2F4F8
+             5. Card/Content Background: #FFFFFF
+        -->
+
+        <!-- Button Style for Sidebar -->
+        <Style x:Key="SidebarButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#EAEAEA"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Padding" Value="20,15"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Margin="10,5">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#3F3F50"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#22A699"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- DataTemplates for ViewModels -->
+        <DataTemplate DataType="{x:Type vm:HomeViewModel}">
+            <Border Background="#FFFFFF" CornerRadius="10" Padding="30">
+                <TextBlock Text="الرئيسية (Home View)" FontSize="28" Foreground="#2B2B2B" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PatientsViewModel}">
+            <Border Background="#FFFFFF" CornerRadius="10" Padding="30">
+                <TextBlock Text="إدارة المرضى (Patients View)" FontSize="28" Foreground="#2A2A35" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PatientEntryViewModel}">
+            <views:PatientEntryView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TestTypesViewModel}">
+            <views:TestTypesView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+            <Border Background="#FFFFFF" CornerRadius="10" Padding="30">
+                <TextBlock Text="الإعدادات (Settings View)" FontSize="28" Foreground="#2A2A35" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="#2A2A35">
+            <StackPanel Margin="0,30,0,0">
+                <!-- App Logo/Title -->
+                <TextBlock Text="Lab System" Foreground="#22A699" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,40"/>
+
+                <!-- Navigation Menu -->
+                <Button Content="🏠 الرئيسية" Command="{Binding NavigateCommand}" CommandParameter="Home" Style="{StaticResource SidebarButtonStyle}"/>
+                <Button Content="👥 المرضى" Command="{Binding NavigateCommand}" CommandParameter="Patients" Style="{StaticResource SidebarButtonStyle}"/>
+                <Button Content="🧪 التحاليل المخبرية" Command="{Binding NavigateCommand}" CommandParameter="Tests" Style="{StaticResource SidebarButtonStyle}"/>
+                
+                <Separator Background="#3F3F50" Margin="20,20" Height="1"/>
+                
+                <Button Content="⚙️ الإعدادات" Command="{Binding NavigateCommand}" CommandParameter="Settings" Style="{StaticResource SidebarButtonStyle}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Main Content Area -->
+        <Border Grid.Column="1" Background="#F2F4F8">
+            <!-- Content Control that holds the views -->
+            <ContentControl Content="{Binding CurrentViewModel}" Margin="20"/>
+        </Border>
+    </Grid>
+</Window>

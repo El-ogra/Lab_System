@@ -1,0 +1,358 @@
+<UserControl x:Class="Lab_System.Views.TestTypesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Lab_System.Views"
+             xmlns:vm="clr-namespace:Lab_System.ViewModels"
+             xmlns:helpers="clr-namespace:Lab_System.Helpers"
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="1100">
+
+    <UserControl.Resources>
+        <helpers:BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <helpers:InverseBooleanConverter x:Key="InverseBool"/>
+        
+        <!-- Palette Colors -->
+        <Color x:Key="ColorPrimary">#22A699</Color>
+        <Color x:Key="ColorSidebar">#2A2A35</Color>
+        <Color x:Key="ColorBackground">#F2F4F8</Color>
+        <Color x:Key="ColorCard">#FFFFFF</Color>
+        <Color x:Key="ColorHover">#3F3F50</Color>
+
+        <SolidColorBrush x:Key="BrushPrimary" Color="{StaticResource ColorPrimary}"/>
+        <SolidColorBrush x:Key="BrushSidebar" Color="{StaticResource ColorSidebar}"/>
+        <SolidColorBrush x:Key="BrushBackground" Color="{StaticResource ColorBackground}"/>
+        <SolidColorBrush x:Key="BrushCard" Color="{StaticResource ColorCard}"/>
+
+        <!-- Custom Styles -->
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource BrushPrimary}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#444"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,5,0,2"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Height" Value="32"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="{StaticResource BrushBackground}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar: Test List -->
+        <Border Grid.Column="0" Background="White" Margin="10" CornerRadius="10">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="15" Direction="-90" RenderingBias="Quality" ShadowDepth="1" Opacity="0.1"/>
+            </Border.Effect>
+            <Grid Margin="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="قائمة التحاليل" FontSize="20" FontWeight="Bold" Foreground="{StaticResource BrushSidebar}" Margin="0,0,0,10"/>
+
+                <Grid Row="1" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Tag="بحث بالاسم أو الفئة..." />
+                    <Button Grid.Column="1" Content="🔍" Style="{StaticResource ActionButtonStyle}" Width="40" Margin="5,0,0,0"/>
+                </Grid>
+
+                <DataGrid Grid.Row="2" ItemsSource="{Binding FilteredTests}" SelectedItem="{Binding SelectedTest}" AutoGenerateColumns="False" 
+                          IsReadOnly="True" SelectionMode="Single" HorizontalGridLinesBrush="#EEE" VerticalGridLinesBrush="#EEE" 
+                          HeadersVisibility="Column" Background="Transparent" BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="الاسم" Binding="{Binding NameList}" Width="*"/>
+                        <DataGridTextColumn Header="الفئة" Binding="{Binding Category.CategoryName}" Width="Auto"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- Main Content: Test Details -->
+        <Grid Grid.Column="1" Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Top Toolbar -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                <Button Content="➕ جديد" Command="{Binding NewTestCommand}" Style="{StaticResource ActionButtonStyle}" Width="100"/>
+                <Button Content="💾 حفظ" Command="{Binding SaveTestCommand}" Style="{StaticResource ActionButtonStyle}" Width="100" Margin="10,0"/>
+                <Button Content="🚫 إيقاف تفعيل" Command="{Binding DeactivateTestCommand}" Background="#E74C3C" Style="{StaticResource ActionButtonStyle}" Width="120"/>
+                
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource BrushPrimary}" VerticalAlignment="Center" Margin="20,0,0,0" FontWeight="Bold" FontSize="14"/>
+            </StackPanel>
+
+            <!-- Details Tabs -->
+            <TabControl Grid.Row="1" Background="White" BorderThickness="0">
+                <TabControl.Resources>
+                    <Style TargetType="TabItem">
+                        <Setter Property="Padding" Value="15,10"/>
+                    </Style>
+                </TabControl.Resources>
+
+                <!-- Tab 1: Basic Info -->
+                <TabItem Header="البيانات الأساسية">
+                    <ScrollViewer>
+                        <Grid Margin="20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Margin="0,0,10,0">
+                                <Label Content="الاسم في القوائم"/>
+                                <TextBox Text="{Binding SelectedTest.NameList, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1">
+                                <Label Content="الاسم في التقرير"/>
+                                <TextBox Text="{Binding SelectedTest.NameReport, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Margin="0,10,10,0">
+                                <Label Content="الاسم في الإيصال"/>
+                                <TextBox Text="{Binding SelectedTest.NameReceipt, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,10,0,0">
+                                <Label Content="الاسم في الباركود"/>
+                                <TextBox Text="{Binding SelectedTest.NameBarcode, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,10,0,0">
+                                <Label Content="الاسم المالي والإحصائي"/>
+                                <TextBox Text="{Binding SelectedTest.NameFinancial, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="3" Margin="0,15,10,0">
+                                <Label Content="الفئة"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox ItemsSource="{Binding Categories}" DisplayMemberPath="CategoryName" SelectedValuePath="CategoryId" 
+                                              SelectedValue="{Binding SelectedTest.CategoryId}" Height="32"/>
+                                    <Button Grid.Column="1" Content="+" Command="{Binding AddCategoryCommand}" Width="32" Margin="5,0,0,0"/>
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,15,0,0">
+                                <Label Content="الأنبوبة"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox ItemsSource="{Binding Tubes}" DisplayMemberPath="TubeName" SelectedValuePath="TubeTypeId" 
+                                              SelectedValue="{Binding SelectedTest.TubeTypeId}" Height="32"/>
+                                    <Button Grid.Column="1" Content="+" Command="{Binding AddTubeCommand}" Width="32" Margin="5,0,0,0"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="4" Margin="0,20,0,0" Orientation="Horizontal">
+                                <Label Content="نوع التحليل:" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                                <RadioButton Content="تحليل بسيط" IsChecked="{Binding IsCompound, Converter={StaticResource InverseBool}}" Margin="0,0,20,0"/>
+                                <RadioButton Content="تحليل مركب" IsChecked="{Binding IsCompound}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Tab 2: Normal Ranges (Simple only) -->
+                <TabItem Header="المعدلات والوحدة" Visibility="{Binding IsCompound, Converter={StaticResource BoolToVis}, ConverterParameter=Inverse}">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Label Content="وحدة القياس: " VerticalAlignment="Center"/>
+                            <ComboBox ItemsSource="{Binding Units}" DisplayMemberPath="UnitName" SelectedValuePath="UnitId" 
+                                      SelectedValue="{Binding SelectedTest.UnitId}" Width="150" Margin="5,0"/>
+                            <Button Content="➕ إضافة معدل" Command="{Binding AddNormalRangeCommand}" Style="{StaticResource ActionButtonStyle}" Margin="20,0,0,0"/>
+                        </StackPanel>
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding CurrentNormalRanges}" AutoGenerateColumns="False" CanUserAddRows="False">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="الجنس" Width="130">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox ItemsSource="{Binding DataContext.GenderList, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                      SelectedValue="{Binding Gender, UpdateSourceTrigger=PropertyChanged}"
+                                                      SelectedValuePath="Id" DisplayMemberPath="Name"
+                                                      BorderThickness="0" Background="Transparent"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="من عمر" Width="110">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox Text="{Binding AgeFromValue, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center"/>
+                                                <ComboBox Grid.Column="1" ItemsSource="{Binding DataContext.AgeUnits, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                          SelectedItem="{Binding AgeFromUnit, UpdateSourceTrigger=PropertyChanged}"
+                                                          BorderThickness="0" Background="Transparent" Width="55"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="إلى عمر" Width="110">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox Text="{Binding AgeToValue, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center"/>
+                                                <ComboBox Grid.Column="1" ItemsSource="{Binding DataContext.AgeUnits, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                          SelectedItem="{Binding AgeToUnit, UpdateSourceTrigger=PropertyChanged}"
+                                                          BorderThickness="0" Background="Transparent" Width="55"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTextColumn Header="من" Binding="{Binding NormalFrom}" Width="60"/>
+                                <DataGridTextColumn Header="إلى" Binding="{Binding NormalTo}" Width="60"/>
+                                <DataGridTextColumn Header="نصي" Binding="{Binding NormalText}" Width="*"/>
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="❌" Command="{Binding DataContext.RemoveNormalRangeCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
+                                                    CommandParameter="{Binding}" Background="Transparent" BorderThickness="0" Foreground="Red"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+
+                <!-- Tab 3: Components (Compound only) -->
+                <TabItem Header="المكونات" Visibility="{Binding IsCompound, Converter={StaticResource BoolToVis}}">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Button Content="➕ إضافة مكون" Command="{Binding AddComponentCommand}" Style="{StaticResource ActionButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding CurrentComponents}" AutoGenerateColumns="False" CanUserAddRows="False">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="الترتيب" Binding="{Binding SortOrder}"/>
+                                <DataGridTextColumn Header="اسم المكون" Binding="{Binding SubCompoundTest.NameList}" Width="*"/>
+                                <DataGridCheckBoxColumn Header="تفعيل افتراضي" Binding="{Binding IsActiveByDefault}"/>
+                                <DataGridCheckBoxColumn Header="إظهار العنوان" Binding="{Binding ShowSubCompoundHeader}"/>
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="❌" Command="{Binding DataContext.RemoveComponentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
+                                                    CommandParameter="{Binding}" Background="Transparent" BorderThickness="0" Foreground="Red"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+
+                <!-- Tab 4: Prices -->
+                <TabItem Header="الأسعار">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Button Content="➕ إضافة سعر مخصص" Command="{Binding AddPriceCommand}" Style="{StaticResource ActionButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding CurrentPrices}" AutoGenerateColumns="False" CanUserAddRows="False">
+                            <DataGrid.Columns>
+                                <DataGridComboBoxColumn Header="نوع الحساب (Account Type)" Width="200" 
+                                                        SelectedValueBinding="{Binding AccountTypeId}"
+                                                        SelectedValuePath="AccountTypeId" DisplayMemberPath="AccountTypeName">
+                                    <DataGridComboBoxColumn.ElementStyle>
+                                        <Style TargetType="ComboBox">
+                                            <Setter Property="ItemsSource" Value="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.AccountTypes}"/>
+                                        </Style>
+                                    </DataGridComboBoxColumn.ElementStyle>
+                                    <DataGridComboBoxColumn.EditingElementStyle>
+                                        <Style TargetType="ComboBox">
+                                            <Setter Property="ItemsSource" Value="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.AccountTypes}"/>
+                                        </Style>
+                                    </DataGridComboBoxColumn.EditingElementStyle>
+                                </DataGridComboBoxColumn>
+
+                                <DataGridComboBoxColumn Header="الجهة / التعاقد (Entity)" Width="250" 
+                                                        SelectedValueBinding="{Binding EntityId}"
+                                                        SelectedValuePath="EntityId" DisplayMemberPath="EntityName">
+                                    <DataGridComboBoxColumn.ElementStyle>
+                                        <Style TargetType="ComboBox">
+                                            <Setter Property="ItemsSource" Value="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.Contractors}"/>
+                                        </Style>
+                                    </DataGridComboBoxColumn.ElementStyle>
+                                    <DataGridComboBoxColumn.EditingElementStyle>
+                                        <Style TargetType="ComboBox">
+                                            <Setter Property="ItemsSource" Value="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.Contractors}"/>
+                                        </Style>
+                                    </DataGridComboBoxColumn.EditingElementStyle>
+                                </DataGridComboBoxColumn>
+
+                                <DataGridTextColumn Header="السعر (Price)" Binding="{Binding Price}" Width="100"/>
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="❌" Command="{Binding DataContext.RemovePriceCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
+                                                    CommandParameter="{Binding}" Background="Transparent" BorderThickness="0" Foreground="Red"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+</UserControl>

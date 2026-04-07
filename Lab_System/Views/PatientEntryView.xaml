@@ -1,0 +1,251 @@
+<UserControl x:Class="Lab_System.Views.PatientEntryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Lab_System.Views"
+             xmlns:vm="clr-namespace:Lab_System.ViewModels"
+             xmlns:helpers="clr-namespace:Lab_System.Helpers"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="1100">
+
+    <UserControl.Resources>
+        <helpers:BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        
+        <!-- Palette Colors -->
+        <Color x:Key="ColorPrimary">#22A699</Color>
+        <Color x:Key="ColorSidebar">#2A2A35</Color>
+        <Color x:Key="ColorBackground">#F2F4F8</Color>
+        <Color x:Key="ColorCard">#FFFFFF</Color>
+        <Color x:Key="ColorHover">#3F3F50</Color>
+
+        <SolidColorBrush x:Key="BrushPrimary" Color="{StaticResource ColorPrimary}"/>
+        <SolidColorBrush x:Key="BrushSidebar" Color="{StaticResource ColorSidebar}"/>
+        <SolidColorBrush x:Key="BrushBackground" Color="{StaticResource ColorBackground}"/>
+        <SolidColorBrush x:Key="BrushCard" Color="{StaticResource ColorCard}"/>
+
+        <!-- Custom Styles -->
+        <Style x:Key="HeaderTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushSidebar}"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+        <Style x:Key="InputLabelStyle" TargetType="Label">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#444"/>
+            <Setter Property="Margin" Value="0,5,0,0"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="32"/>
+        </Style>
+
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource BrushPrimary}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="{StaticResource BrushBackground}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Top: Patient Info -->
+            <RowDefinition Height="Auto"/> <!-- Middle: Admin Info -->
+            <RowDefinition Height="*"/>    <!-- Bottom: Tests Area -->
+            <RowDefinition Height="Auto"/> <!-- Bottom Footer: Financials -->
+        </Grid.RowDefinitions>
+
+        <!-- القسم العلوي: بيانات المريض -->
+        <Border Grid.Row="0" Background="White" Margin="10" CornerRadius="10" Padding="15">
+            <StackPanel>
+                <TextBlock Text="بيانات المريض الأساسية" Style="{StaticResource HeaderTextStyle}"/>
+                <UniformGrid Columns="5">
+                    <StackPanel Margin="5">
+                        <Label Content="كود المريض (قراءة فقط)" Style="{StaticResource InputLabelStyle}"/>
+                        <TextBox IsReadOnly="True" Background="#EEE" Text="---"/>
+                    </StackPanel>
+                    <StackPanel Margin="5">
+                        <Label Content="تاريخ اليوم (قراءة فقط)" Style="{StaticResource InputLabelStyle}"/>
+                        <TextBox IsReadOnly="True" Background="#EEE" Text="{Binding Source={x:Static sys:DateTime.Now}, StringFormat=yyyy-MM-dd, Mode=OneWay}"/>
+                    </StackPanel>
+                    <StackPanel Margin="5">
+                        <Label Content="اللقب" Style="{StaticResource InputLabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding Titles}" IsEditable="True" DisplayMemberPath="TitleName" SelectedValuePath="TitleId" SelectedValue="{Binding SelectedTitleId}"/>
+                    </StackPanel>
+                    <StackPanel Margin="5">
+                        <Label Content="اسم المريض" Style="{StaticResource InputLabelStyle}"/>
+                        <TextBox Text="{Binding PatientName, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Margin="5">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Label Content="العمر" Style="{StaticResource InputLabelStyle}"/>
+                                <TextBox Text="{Binding AgeValue, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                <Label Content="الوحدة" Style="{StaticResource InputLabelStyle}"/>
+                                <ComboBox Width="70" SelectedItem="{Binding AgeUnit}">
+                                    <ComboBoxItem Content="سنة" IsSelected="True"/>
+                                    <ComboBoxItem Content="شهر"/>
+                                    <ComboBoxItem Content="يوم"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+
+        <!-- القسم الأوسط: البيانات الإدارية -->
+        <Border Grid.Row="1" Background="White" Margin="10,0" CornerRadius="10" Padding="15">
+            <StackPanel>
+                <TextBlock Text="بيانات الحساب والتعاقد" Style="{StaticResource HeaderTextStyle}"/>
+                <UniformGrid Columns="3">
+                    <StackPanel Margin="5">
+                        <Label Content="نوع الحساب" Style="{StaticResource InputLabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding AccountTypes}" DisplayMemberPath="AccountTypeName" SelectedValue="{Binding SelectedAccountType}"/>
+                    </StackPanel>
+                    <StackPanel Margin="5">
+                        <Label Content="الطبيب المحول" Style="{StaticResource InputLabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding AllEntities}" IsEditable="True" DisplayMemberPath="EntityName" SelectedItem="{Binding ReferringDoctor}"/>
+                    </StackPanel>
+                    <StackPanel Margin="5" Visibility="{Binding IsContractedEntityVisible, Converter={StaticResource BoolToVis}}">
+                        <Label Content="الجهة المتعاقدة" Style="{StaticResource InputLabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding AllEntities}" DisplayMemberPath="EntityName" SelectedItem="{Binding ContractedEntity}"/>
+                    </StackPanel>
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+
+        <!-- القسم السفلي: قائمة التحاليل والسلة -->
+        <Grid Grid.Row="2" Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- يمين: التحاليل المتاحة -->
+            <Border Background="White" Margin="0,0,5,0" CornerRadius="10" Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="التحاليل المتاحة" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBox Grid.Row="1" Tag="بحث بالاسم..." Margin="0,0,0,10"/>
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding AvailableTests}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
+                        <DataGrid.InputBindings>
+                            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding AddTestCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}, Path=SelectedItem}"/>
+                        </DataGrid.InputBindings>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="الاسم" Binding="{Binding TestName}" Width="*"/>
+                            <DataGridTextColumn Header="الفئة" Binding="{Binding CategoryName}" Width="Auto"/>
+                            <DataGridTextColumn Header="السعر" Binding="{Binding Price, StringFormat={}{0:N2}}" Width="70"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <!-- يسار: التحاليل المختارة -->
+            <Border Grid.Column="1" Background="White" Margin="5,0,0,0" CornerRadius="10" Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="التحاليل المختارة (سلة التحاليل)" FontWeight="Bold" Margin="0,0,0,15"/>
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding SelectedTests}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
+                        <DataGrid.InputBindings>
+                            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding RemoveTestCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}, Path=SelectedItem}"/>
+                        </DataGrid.InputBindings>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="الاسم" Binding="{Binding TestName}" Width="*"/>
+                            <DataGridTextColumn Header="السعر" Binding="{Binding Price, StringFormat={}{0:N2}}" Width="80"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- الفوتر: الحسابات والعمليات -->
+        <Border Grid.Row="3" Background="White" Margin="10" CornerRadius="10" Padding="15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- الحسابات المالية -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Margin="5,0,20,0">
+                        <TextBlock Text="الإجمالي" FontSize="12" Foreground="#888"/>
+                        <TextBlock Text="{Binding TotalAmount, StringFormat={}{0:N2}}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BrushSidebar}"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,20,0">
+                        <TextBlock Text="الخصم" FontSize="12" Foreground="#888"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox Width="80" Text="{Binding DiscountValue, UpdateSourceTrigger=PropertyChanged}"/>
+                            <ComboBox Width="60" SelectedValue="{Binding DiscountType}" SelectedValuePath="Tag" Margin="5,0,0,0">
+                                <ComboBoxItem Content="قيمة" Tag="Value" IsSelected="True"/>
+                                <ComboBoxItem Content="%" Tag="Percent"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,20,0">
+                        <TextBlock Text="الصافي المطلوب" FontSize="12" Foreground="#888"/>
+                        <TextBlock Text="{Binding NetAmount, StringFormat={}{0:N2}}" FontSize="28" FontWeight="ExtraBold" Foreground="{StaticResource BrushPrimary}"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,20,0">
+                        <TextBlock Text="المبلغ المدفوع" FontSize="12" Foreground="#888"/>
+                        <TextBox Width="100" FontSize="18" Text="{Binding PaidAmount, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+
+                    <StackPanel>
+                        <TextBlock Text="المتبقي" FontSize="12" Foreground="#888"/>
+                        <TextBlock Text="{Binding RemainingAmount, StringFormat={}{0:N2}}" FontSize="24" FontWeight="Bold" Foreground="#E74C3C"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- أزرار العمليات -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="💾 حفظ (F5)" Command="{Binding SavePatientCommand}" Style="{StaticResource ActionButtonStyle}" Width="150" Height="50" FontSize="18"/>
+                    <Button Content="🖨️ باركود" Command="{Binding PrintBarcodeCommand}" Margin="10,0" Padding="15,5" Background="#EEE" Foreground="#444" BorderBrush="#DDD" Height="40" VerticalAlignment="Bottom"/>
+                    <Button Content="🔍 بحث" Command="{Binding SearchPatientCommand}" Padding="15,5" Background="#EEE" Foreground="#444" BorderBrush="#DDD" Height="40" VerticalAlignment="Bottom"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- رسالة الحالة -->
+        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,5,0,0" Text="{Binding StatusMessage}" Foreground="{StaticResource BrushPrimary}" FontWeight="Bold"/>
+
+    </Grid>
+</UserControl>
